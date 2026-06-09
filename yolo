@@ -1,0 +1,39 @@
+!pip install ultralytics opencv-python matplotlib
+from ultralytics import YOLO
+import cv2
+import matplotlib.pyplot as plt
+from google.colab import files
+model = YOLO('yolov8n.pt')
+uploaded = files.upload()
+img = cv2.imread('n.jpeg') 
+img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+plt.imshow(img_rgb)
+plt.title("Original Image")
+plt.axis("off")
+results = model(img)
+
+annotated = results[0].plot()
+
+plt.imshow(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB))
+plt.title("Detected Objects")
+plt.axis("off")
+for box in results[0].boxes:
+    cls = int(box.cls[0])
+    conf = float(box.conf[0])
+
+    print(f"Object: {model.names[cls]}, Confidence: {conf:.2f}")
+    count = 0
+
+for box in results[0].boxes:
+    cls = int(box.cls[0])
+
+    if model.names[cls] == 'person':
+        count += 1
+
+print("Number of people detected:", count)
+for box in results[0].boxes:
+    cls = int(box.cls[0])
+
+    if model.names[cls] == 'cell phone':
+        print("⚠️ Restricted Object Detected: Mobile Phone")
